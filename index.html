@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyung Jin (Pablo) Kim Sun — Intercultural Transformation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest: #2c4a3e;
+            --forest-deep: #1a2f26;
+            --moss: #5a7a5e;
+            --sage: #8fa888;
+            --lichen: #b8c9a9;
+            --sand: #d4c5a0;
+            --earth: #8b7355;
+            --bark: #5c4a3a;
+            --clay: #a0785a;
+            --cream: #f5f0e8;
+            --warm-white: #faf8f3;
+            --river: #5a7a8a;
+            --river-light: #7a9aaa;
+            --text-primary: #2a2a26;
+            --text-secondary: #5a5a52;
+            --text-light: #8a8a7e;
+            --node-color: rgba(90, 122, 94, 0.35);
+            --node-line: rgba(90, 122, 94, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            color: var(--text-primary);
+            background: var(--warm-white);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ============ NODE CANVAS ============ */
+        .node-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav.scrolled {
+            background: rgba(250, 248, 243, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 1px 20px rgba(44, 74, 62, 0.06);
+            padding: 0.8rem 2rem;
+        }
+
+        .nav-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--forest);
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .nav-logo:hover {
+            opacity: 0.7;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1.5px;
+            background: var(--moss);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-links a:hover {
+            color: var(--forest);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 24px;
+            height: 1.5px;
+            background: var(--forest);
+            transition: all 0.3s;
+        }
+
+        /* ============ HERO ============ */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--forest-deep);
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(90, 122, 94, 0.4) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 30%, rgba(90, 122, 138, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(139, 115, 85, 0.2) 0%, transparent 50%),
+                linear-gradient(180deg, var(--forest-deep) 0%, #1f3a2e 40%, #253d33 70%, #2a3f34 100%);
+        }
+
+        .hero-texture {
+            position: absolute;
+            inset: 0;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 256px 256px;
+        }
+
+        .hero-nodes {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .hero-node {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(184, 201, 169, 0.12);
+            animation: nodeFloat 12s ease-in-out infinite;
+        }
+
+        .hero-node:nth-child(1) { width: 6px; height: 6px; top: 20%; left: 15%; animation-delay: 0s; }
+        .hero-node:nth-child(2) { width: 4px; height: 4px; top: 35%; left: 25%; animation-delay: -2s; }
+        .hero-node:nth-child(3) { width: 8px; height: 8px; top: 60%; left: 10%; animation-delay: -4s; }
+        .hero-node:nth-child(4) { width: 5px; height: 5px; top: 75%; left: 30%; animation-delay: -6s; }
+        .hero-node:nth-child(5) { width: 3px; height: 3px; top: 15%; right: 20%; animation-delay: -1s; }
+        .hero-node:nth-child(6) { width: 7px; height: 7px; top: 45%; right: 15%; animation-delay: -3s; }
+        .hero-node:nth-child(7) { width: 4px; height: 4px; top: 70%; right: 25%; animation-delay: -5s; }
+        .hero-node:nth-child(8) { width: 6px; height: 6px; top: 85%; right: 10%; animation-delay: -7s; }
+        .hero-node:nth-child(9) { width: 5px; height: 5px; top: 50%; left: 50%; animation-delay: -8s; }
+        .hero-node:nth-child(10) { width: 3px; height: 3px; top: 30%; left: 70%; animation-delay: -9s; }
+
+        @keyframes nodeFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+            50% { transform: translateY(-15px) scale(1.3); opacity: 0.8; }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            padding: 2rem;
+            animation: heroReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes heroReveal {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-eyebrow {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--sage);
+            margin-bottom: 2rem;
+            font-weight: 400;
+            animation: heroReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+            opacity: 0;
+        }
+
+        .hero h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 400;
+            color: var(--cream);
+            line-height: 1.35;
+            margin-bottom: 1.8rem;
+            font-style: italic;
+            animation: heroReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+            opacity: 0;
+        }
+
+        .hero h2 {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            font-weight: 300;
+            color: var(--lichen);
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            animation: heroReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+            opacity: 0;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: heroReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+            opacity: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.85rem 2rem;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 2px;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--sage);
+            color: var(--forest-deep);
+        }
+
+        .btn-primary:hover {
+            background: var(--lichen);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(143, 168, 136, 0.3);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--lichen);
+            border: 1px solid rgba(184, 201, 169, 0.3);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--lichen);
+            background: rgba(184, 201, 169, 0.08);
+            transform: translateY(-2px);
+        }
+
+        /* ============ SCROLL INDICATOR ============ */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            animation: scrollBounce 2.5s ease-in-out infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 20px;
+            height: 30px;
+            stroke: var(--sage);
+            stroke-width: 1.5;
+            fill: none;
+            opacity: 0.5;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(8px); }
+        }
+
+        /* ============ SECTIONS COMMON ============ */
+        section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 7rem 2rem;
+        }
+
+        .section-label {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+            font-weight: 400;
+            color: var(--forest);
+            margin-bottom: 1rem;
+            line-height: 1.25;
+        }
+
+        .section-line {
+            width: 50px;
+            height: 1.5px;
+            background: var(--sage);
+            margin-bottom: 3rem;
+        }
+
+        /* Reveal animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ BOOKS SECTION ============ */
+        .books {
+            background: var(--warm-white);
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            border: 1px solid rgba(44, 74, 62, 0.06);
+        }
+
+        .book-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(44, 74, 62, 0.1);
+        }
+
+        .book-cover {
+            height: 320px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover-bg {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .book-cover-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .book-info {
+            padding: 1.6rem;
+        }
+
+        .book-year {
+            font-size: 0.72rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .book-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--forest);
+            line-height: 1.3;
+            margin-bottom: 0.6rem;
+        }
+
+        .book-title a {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .book-title a:hover {
+            color: var(--river);
+            text-decoration: underline;
+        }
+
+        .book-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .book-quote {
+            position: absolute;
+            inset: 0;
+            background: rgba(26, 47, 38, 0.92);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .book-card:hover .book-quote {
+            opacity: 1;
+        }
+
+        .book-quote p {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            color: var(--lichen);
+            font-size: 1.05rem;
+            text-align: center;
+            line-height: 1.55;
+        }
+
+        .books-cta {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .btn-text {
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--forest);
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.3s;
+        }
+
+        .btn-text::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--forest);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: right;
+        }
+
+        .btn-text:hover {
+            color: var(--moss);
+        }
+
+        .btn-text:hover::after {
+            transform: scaleX(0);
+        }
+
+        .btn-text .arrow {
+            display: inline-block;
+            margin-left: 0.5rem;
+            transition: transform 0.3s;
+        }
+
+        .btn-text:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        /* ============ NODE CONNECTORS ============ */
+        .node-connector {
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem 0;
+        }
+
+        .node-dots {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .node-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--node-color);
+        }
+
+        .node-line {
+            width: 40px;
+            height: 1px;
+            background: var(--node-line);
+        }
+
+        /* ============ ABOUT SECTION ============ */
+        .about-photo-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .about-photo {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 15%;
+            border: 4px solid white;
+            box-shadow: 0 8px 30px rgba(44, 74, 62, 0.12);
+        }
+
+        .about {
+            background: var(--cream);
+            position: relative;
+        }
+
+        .about::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M200 400 C200 300 100 250 100 150 C100 50 200 0 200 0' stroke='%232c4a3e' fill='none' stroke-width='0.5'/%3E%3Cpath d='M200 400 C200 280 300 230 300 130 C300 30 200 0 200 0' stroke='%232c4a3e' fill='none' stroke-width='0.5'/%3E%3Cpath d='M200 400 C200 320 150 270 150 170 C150 70 200 0 200 0' stroke='%232c4a3e' fill='none' stroke-width='0.5'/%3E%3Cpath d='M200 400 C200 310 250 260 250 160 C250 60 200 0 200 0' stroke='%232c4a3e' fill='none' stroke-width='0.5'/%3E%3C/svg%3E");
+            background-size: 400px 400px;
+            background-repeat: repeat;
+        }
+
+        .about-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 4rem;
+            align-items: start;
+        }
+
+        .about-bio p {
+            font-size: 1.02rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.3rem;
+            line-height: 1.8;
+        }
+
+        .about-bio p:first-of-type::first-letter {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.2rem;
+            float: left;
+            line-height: 0.85;
+            margin-right: 0.12em;
+            margin-top: 0.08em;
+            color: var(--forest);
+            font-weight: 600;
+        }
+
+        .about-sidebar {
+            background: white;
+            border-radius: 4px;
+            padding: 2rem;
+            border: 1px solid rgba(44, 74, 62, 0.06);
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(44, 74, 62, 0.06);
+        }
+
+        .sidebar-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .sidebar-item:first-child {
+            padding-top: 0;
+        }
+
+        .sidebar-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--moss);
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .sidebar-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .sidebar-value {
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* ============ BLOG SECTION ============ */
+        .blog {
+            background: var(--warm-white);
+        }
+
+        .blog-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: -0.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .blog-card {
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid rgba(44, 74, 62, 0.06);
+            text-decoration: none;
+            display: block;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(44, 74, 62, 0.08);
+        }
+
+        .blog-card-header {
+            height: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-card:nth-child(1) .blog-card-header { background: linear-gradient(90deg, var(--forest), var(--moss)); }
+        .blog-card:nth-child(2) .blog-card-header { background: linear-gradient(90deg, var(--earth), var(--clay)); }
+        .blog-card:nth-child(3) .blog-card-header { background: linear-gradient(90deg, var(--river), var(--sage)); }
+        .blog-card:nth-child(4) .blog-card-header { background: linear-gradient(90deg, var(--bark), var(--earth)); }
+
+        .blog-card-body {
+            padding: 1.5rem;
+        }
+
+        .blog-card-node {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .blog-card-node::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sage);
+        }
+
+        .blog-card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--forest);
+            line-height: 1.35;
+            margin-bottom: 0.6rem;
+        }
+
+        .blog-card-excerpt {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .blog-card-link {
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--moss);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: gap 0.3s;
+        }
+
+        .blog-card:hover .blog-card-link {
+            gap: 0.7rem;
+        }
+
+        .blog-cta {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        /* ============ CONTACT SECTION ============ */
+        .contact {
+            background: var(--cream);
+            position: relative;
+        }
+
+        .contact::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 300px;
+            opacity: 0.025;
+            background: radial-gradient(ellipse at 50% 100%, var(--forest), transparent 70%);
+        }
+
+        .contact .section-inner {
+            max-width: 700px;
+            text-align: center;
+        }
+
+        .contact .section-line {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .contact-form {
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            background: white;
+            border: 1px solid rgba(44, 74, 62, 0.12);
+            border-radius: 3px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(143, 168, 136, 0.12);
+        }
+
+        .form-textarea {
+            height: 140px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .contact-submit {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-submit {
+            background: var(--forest);
+            color: var(--cream);
+            padding: 1rem 3rem;
+        }
+
+        .btn-submit:hover {
+            background: var(--forest-deep);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(44, 74, 62, 0.2);
+        }
+
+        .contact-note {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-style: italic;
+            margin-top: 1.2rem;
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            background: var(--forest-deep);
+            color: var(--sage);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            color: var(--lichen);
+        }
+
+        .footer-copy {
+            font-size: 0.78rem;
+            color: rgba(143, 168, 136, 0.5);
+            letter-spacing: 0.05em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--sage);
+            text-decoration: none;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--lichen);
+        }
+
+        /* ============ SECTION DIVIDER ============ */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--node-line), transparent);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* ============ MOBILE RESPONSIVE ============ */
+        @media (max-width: 900px) {
+            .about-layout {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .about-sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(250, 248, 243, 0.98);
+                backdrop-filter: blur(12px);
+                flex-direction: column;
+                padding: 1.5rem 2rem;
+                gap: 1.2rem;
+                box-shadow: 0 8px 30px rgba(44, 74, 62, 0.08);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-toggle {
+                display: flex;
+            }
+
+            .hero h1 {
+                font-size: clamp(1.5rem, 6vw, 2.2rem);
+            }
+
+            .section-inner {
+                padding: 5rem 1.5rem;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .blog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* ============ MOBILE NAV ============ */
+        .mobile-nav-open .nav-links {
+            display: flex;
+        }
+
+        .mobile-nav-open .nav-toggle span:nth-child(1) {
+            transform: rotate(45deg) translate(4px, 4px);
+        }
+
+        .mobile-nav-open .nav-toggle span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-nav-open .nav-toggle span:nth-child(3) {
+            transform: rotate(-45deg) translate(4px, -4px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <a href="#" class="nav-logo">Pablo Kim Sun</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home" onclick="closeNav()">Home</a></li>
+            <li><a href="#books" onclick="closeNav()">Books</a></li>
+            <li><a href="#about" onclick="closeNav()">About</a></li>
+            <li><a href="#blog" onclick="closeNav()">Reflections</a></li>
+            <li><a href="#contact" onclick="closeNav()">Contact</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-texture"></div>
+        <div class="hero-nodes">
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <div class="hero-node"></div>
+            <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" aria-hidden="true">
+                <line x1="15%" y1="20%" x2="25%" y2="35%" stroke="rgba(184,201,169,0.06)" stroke-width="1"/>
+                <line x1="25%" y1="35%" x2="10%" y2="60%" stroke="rgba(184,201,169,0.06)" stroke-width="1"/>
+                <line x1="10%" y1="60%" x2="30%" y2="75%" stroke="rgba(184,201,169,0.06)" stroke-width="1"/>
+                <line x1="80%" y1="15%" x2="85%" y2="45%" stroke="rgba(184,201,169,0.06)" stroke-width="1"/>
+                <line x1="85%" y1="45%" x2="75%" y2="70%" stroke="rgba(184,201,169,0.06)" stroke-width="1"/>
+                <line x1="75%" y1="70%" x2="90%" y2="85%" stroke="rgba(184,201,169,0.06)" stroke-width="1"/>
+                <line x1="50%" y1="50%" x2="30%" y2="75%" stroke="rgba(184,201,169,0.04)" stroke-width="1"/>
+                <line x1="50%" y1="50%" x2="70%" y2="30%" stroke="rgba(184,201,169,0.04)" stroke-width="1"/>
+            </svg>
+        </div>
+        <div class="hero-content">
+            <p class="hero-eyebrow">Hyung Jin (Pablo) Kim Sun</p>
+            <h1>"Cultural difference is not a problem to solve. It is a place where transformation begins."</h1>
+            <h2>Formed across borders, I help communities transform hearts, relationships, and the systems we inhabit.</h2>
+            <div class="hero-cta-group">
+                <a href="#books" class="btn btn-primary">Explore My Work</a>
+                <a href="#blog" class="btn btn-ghost">Read My Reflections</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 20 30">
+                <rect x="1" y="1" width="18" height="28" rx="9" ry="9"/>
+                <circle cx="10" cy="9" r="2.5">
+                    <animate attributeName="cy" values="9;18;9" dur="2.5s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="1;0.3;1" dur="2.5s" repeatCount="indefinite"/>
+                </circle>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Books Section -->
+    <section class="books" id="books">
+        <div class="section-inner">
+            <div class="reveal">
+                <p class="section-label">Featured Work</p>
+                <h2 class="section-title">Books & Publications</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="books-grid">
+                <div class="book-card book-1 reveal" style="transition-delay: 0.1s">
+                    <div class="book-cover">
+                        <div class="book-cover-bg">
+                            <img src="images/Thriving_Intercultural_Ministry.jpg" alt="Thriving Intercultural Ministry book cover">
+                        </div>
+                        <div class="book-quote">
+                            <p>"A leader skilled at reading complex cultural frequencies and responding with the right combinations of heart work, relationship building, and systemic change."</p>
+                        </div>
+                    </div>
+                    <div class="book-info">
+                        <p class="book-year">Forthcoming · 2026 · InterVarsity Press</p>
+                        <h3 class="book-title">Thriving Intercultural Ministry: Transforming Hearts, Relationships, and Systems in Community</h3>
+                        <p class="book-desc">The evolution from preacher to "Cultural DJ" — a framework for reading cultural frequencies and fostering emergence in faith communities.</p>
+                    </div>
+                </div>
+
+                <div class="book-card book-2 reveal" style="transition-delay: 0.2s">
+                    <div class="book-cover">
+                        <div class="book-cover-bg">
+                            <img src="images/BuildingMennoniteBelonging.jpg" alt="Building Mennonite Belonging book cover">
+                        </div>
+                        <div class="book-quote">
+                            <p>"Moving beyond surface-level multiculturalism toward genuine intercultural belonging."</p>
+                        </div>
+                    </div>
+                    <div class="book-info">
+                        <p class="book-year">2025 · McGill-Queen's University Press</p>
+                        <h3 class="book-title"><a href="https://www.mqup.ca/Books/B/Building-Mennonite-Belonging2" target="_blank" rel="noopener noreferrer">Building Mennonite Belonging: Toward an Intercultural Church</a></h3>
+                        <p class="book-desc">A vision for faith communities ready to move from hospitality as performance to belonging as shared practice.</p>
+                    </div>
+                </div>
+
+                <div class="book-card book-3 reveal" style="transition-delay: 0.3s">
+                    <div class="book-cover">
+                        <div class="book-cover-bg">
+                            <img src="images/WhoAreOurEnemies.jpg" alt="Who Are Our Enemies book cover">
+                        </div>
+                        <div class="book-quote">
+                            <p>"What does it mean to respond to armed attackers with radical hospitality?"</p>
+                        </div>
+                    </div>
+                    <div class="book-info">
+                        <p class="book-year">2020 · Herald Press</p>
+                        <h3 class="book-title"><a href="https://heraldpress.com/9781513805696/who-are-our-enemies-and-how-do-we-love-them/" target="_blank" rel="noopener noreferrer">Who Are Our Enemies and How Do We Love Them?</a></h3>
+                        <p class="book-desc">Christian nonviolence explored through a personal encounter with violence — and the radical hospitality that followed.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="books-cta reveal">
+                <a href="#" class="btn-text">See All Publications <span class="arrow">→</span></a>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Node Connector -->
+    <div class="node-connector">
+        <div class="node-dots">
+            <div class="node-dot"></div>
+            <div class="node-line"></div>
+            <div class="node-dot"></div>
+            <div class="node-line"></div>
+            <div class="node-dot"></div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="section-inner">
+            <div class="reveal">
+                <p class="section-label">About Me</p>
+                <h2 class="section-title">Formed Across Borders</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="about-photo-wrapper reveal" style="transition-delay: 0.05s">
+                <img src="images/headshot.jpg" alt="Rev. Dr. Hyung Jin (Pablo) Kim Sun" class="about-photo">
+            </div>
+
+            <div class="about-layout">
+                <div class="about-bio reveal" style="transition-delay: 0.1s">
+                    <p>Growing up in Asunción, Paraguay, as the child of Korean immigrant parents and educated in English at an American missionary school, I became what I now call a "walking intersection" — navigating Korean, Paraguayan, and North American cultural codes before I had words for what I was doing. A pivotal moment came when a teacher insisted I "choose" one cultural identity over the others. That request, which initially caused deep confusion, eventually catalyzed my life's work: the spiritual discipline I call "holy displacement" — being formed by not fitting in, and encountering God within cultural complexity.</p>
+                    <p>I now serve as Intercultural Liaison for The Presbyterian Church in Canada, a general secretary–level role where I lead with care and courage to foster transformation of hearts, relationships, and systems — cultivating the conditions where intercultural engagement, belonging, and flourishing can grow. Previously, I served as Senior Leader for Intercultural Ministry with the Christian Reformed Church in North America and as an Intercultural Leadership Program Consultant with the Tyndale Intercultural Ministries Centre.</p>
+                    <p>My approach is grounded in what I call "rooted openness" — the spiritual practice of drawing deeply from one's own ancestry while remaining porous to the gifts of others. I integrate complexity science, participatory narrative inquiry, and trauma-informed leadership, viewing churches as living ecosystems that require approaches focused on emergence rather than control. Theologically, I draw from the vision of perichoresis — the Trinity as divine dance — where difference moves in mutual relation rather than collision.</p>
+                    <p>As a scholar and author, I hold a Ph.D. in Theological Studies from Emmanuel College at the University of Toronto, a Th.M. from Boston College, and an M.Div. and M.A. from Fuller Theological Seminary. I currently serve as Doctor of Ministry Faculty of Record at Anabaptist Mennonite Biblical Seminary. My books include <em>Building Mennonite Belonging: Toward an Intercultural Church</em> (2025) and <em>Who Are Our Enemies and How Do We Love Them?</em> (2020). My forthcoming volume, <em>Thriving Intercultural Ministry</em> (2026), details my evolution into a "Cultural DJ" — a leader skilled at reading complex cultural frequencies and responding with the right combinations of heart work, relationship building, and systemic change.</p>
+                    <p>I advocate for a wildly inclusive church that moves beyond surface-level multiculturalism toward genuine intercultural transformation — helping communities graduate from dependency on external experts to becoming their own agents of change. I live in Toronto, where I continue to walk alongside leaders to foster equitable, connected, and flourishing communities.</p>
+                </div>
+
+                <aside class="about-sidebar reveal" style="transition-delay: 0.25s">
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Languages</p>
+                            <p class="sidebar-value">English, Spanish, Korean</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Current Role</p>
+                            <p class="sidebar-value">Intercultural Liaison, The Presbyterian Church in Canada</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 0 3 3 6 3s6-3 6-3v-5"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Education</p>
+                            <p class="sidebar-value">Ph.D., Emmanuel College (U of T) · Th.M., Boston College · M.Div. & M.A., Fuller Seminary</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Books</p>
+                            <p class="sidebar-value"><em>Building Mennonite Belonging</em> (2025) · <em>Who Are Our Enemies?</em> (2020) · <em>Thriving Intercultural Ministry</em> (2026)</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Faculty</p>
+                            <p class="sidebar-value">D.Min. Faculty of Record, Anabaptist Mennonite Biblical Seminary</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Approach</p>
+                            <p class="sidebar-value">Complexity Science · Participatory Narrative Inquiry · Art of Hosting · Trauma-Informed Leadership</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-item">
+                        <div class="sidebar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                        <div>
+                            <p class="sidebar-label">Based In</p>
+                            <p class="sidebar-value">Toronto, Canada</p>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- Node Connector -->
+    <div class="node-connector">
+        <div class="node-dots">
+            <div class="node-dot"></div>
+            <div class="node-line"></div>
+            <div class="node-dot"></div>
+            <div class="node-line"></div>
+            <div class="node-dot"></div>
+        </div>
+    </div>
+
+    <!-- Blog Section -->
+    <section class="blog" id="blog">
+        <div class="section-inner">
+            <div class="reveal">
+                <p class="section-label">Reflections</p>
+                <h2 class="section-title">Following Jesus Across Many Borders</h2>
+                <p class="section-subtitle" style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: var(--earth); margin-top: 0.5rem; font-style: italic;">A journey through faith, culture, and becoming</p>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="blog-invitation reveal" style="max-width: 640px; margin: 2rem auto; text-align: center;">
+                <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; line-height: 1.8; color: var(--forest);">
+                    I write about the places where faith meets culture, where belonging is questioned, and where God's Spirit moves across every border we draw. If these themes resonate with you, I'd love for you to join me on Substack — where I share reflections, stories, and honest questions from the journey.
+                </p>
+                <a href="https://pablokimsun.substack.com/" class="btn" style="margin-top: 1.5rem; display: inline-block;" target="_blank" rel="noopener">Read My Reflections on Substack <span class="arrow">→</span></a>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="section-inner">
+            <div class="reveal">
+                <p class="section-label">Get In Touch</p>
+                <h2 class="section-title">Connect with Me</h2>
+                <div class="section-line"></div>
+            </div>
+
+            <form class="contact-form reveal" style="transition-delay: 0.1s" name="contact" method="POST" data-netlify="true" onsubmit="handleSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-input" type="text" id="name" name="name" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-input" type="email" id="email" name="email" placeholder="your@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="inquiry">Type of Inquiry</label>
+                    <select class="form-select" id="inquiry" name="inquiry">
+                        <option value="" disabled selected>Select an option</option>
+                        <option value="speaking">Speaking Engagement</option>
+                        <option value="writing">Writing / Collaboration</option>
+                        <option value="consultation">Consultation</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="message">Message</label>
+                    <textarea class="form-textarea" id="message" name="message" placeholder="Share what's on your mind..." required></textarea>
+                </div>
+                <div class="contact-submit">
+                    <button type="submit" class="btn btn-submit">Send Message</button>
+                </div>
+                <p class="contact-note">I respond to inquiries personally.</p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <span class="footer-name">Hyung Jin (Pablo) Kim Sun</span>
+            <div class="footer-links">
+                <a href="https://pablokimsun.substack.com/" target="_blank" rel="noopener">Substack</a>
+                <a href="mailto:pablo@example.com">Email</a>
+            </div>
+            <span class="footer-copy">&copy; 2026 All rights reserved.</span>
+        </div>
+    </footer>
+
+    <script>
+        // ========== Navigation ==========
+        const nav = document.getElementById('nav');
+        const navToggle = document.getElementById('navToggle');
+
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 60);
+        });
+
+        navToggle.addEventListener('click', () => {
+            document.body.classList.toggle('mobile-nav-open');
+        });
+
+        function closeNav() {
+            document.body.classList.remove('mobile-nav-open');
+        }
+
+        // Close nav on clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.nav')) {
+                closeNav();
+            }
+        });
+
+        // ========== Scroll Reveal ==========
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ========== Smooth Scroll for nav links ==========
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                    const offset = 80;
+                    const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // ========== Form Handling ==========
+        function handleSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const btn = form.querySelector('.btn-submit');
+            const originalText = btn.textContent;
+            btn.textContent = 'Sending...';
+            btn.disabled = true;
+
+            fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(new FormData(form)).toString()
+            })
+            .then(response => {
+                if (response.ok) {
+                    btn.textContent = 'Message Sent ✓';
+                    btn.style.background = 'var(--moss)';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.background = '';
+                        btn.disabled = false;
+                        form.reset();
+                    }, 2500);
+                } else {
+                    throw new Error('Form submission failed');
+                }
+            })
+            .catch(() => {
+                btn.textContent = 'Error — Please Try Again';
+                btn.style.background = 'var(--clay)';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 2500);
+            });
+        }
+    </script>
+</body>
+</html>
